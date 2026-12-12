@@ -1,0 +1,33 @@
+name: Build Editor AI from zip
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [Android64, Android32]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o EditorAI.zip -d mod
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v5.11.2
+          target: ${{ matrix.target }}
+          path: mod
+          combine: true
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: combine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EditorAI
+          path: ${{ steps.combine.outputs.build-output }}
